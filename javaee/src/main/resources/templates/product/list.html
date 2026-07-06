@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>商品列表</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Inter', -apple-system, sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(145deg, #9BE9FF 0%, #FFACD2 50%, #5B85D2 100%);
+            padding: 0;
+            color: #2C4271;
+        }
+
+        .page { padding: 24px 0; }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+
+        .page-header h2 {
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.3px;
+            color: #2C4271;
+        }
+
+        .page-header h2 i {
+            color: rgba(44, 66, 113, 0.3);
+            margin-right: 10px;
+        }
+
+        /* 搜索栏 */
+        .search-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(8px);
+            border-radius: 14px;
+            margin-bottom: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .search-bar select,
+        .search-bar input {
+            padding: 8px 14px;
+            border: 1px solid rgba(91, 133, 210, 0.15);
+            border-radius: 10px;
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+            background: rgba(255, 255, 255, 0.5);
+            color: #2C4271;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-bar select::placeholder,
+        .search-bar input::placeholder {
+            color: rgba(44, 66, 113, 0.3);
+        }
+
+        .search-bar select:focus,
+        .search-bar input:focus {
+            border-color: #5B85D2;
+        }
+
+        .search-bar button {
+            padding: 8px 24px;
+            background: linear-gradient(135deg, #5B85D2 0%, #2C4271 100%);
+            color: #ffffff;
+            border: none;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 500;
+            font-family: 'Inter', sans-serif;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 2px 12px rgba(91, 133, 210, 0.2);
+        }
+
+        .search-bar button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 20px rgba(91, 133, 210, 0.3);
+        }
+
+        /* 表格 */
+        .table-wrapper {
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            overflow: hidden;
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(8px);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        th {
+            background: rgba(255, 255, 255, 0.3);
+            text-align: left;
+            padding: 14px 16px;
+            font-weight: 600;
+            color: rgba(44, 66, 113, 0.7);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        td {
+            padding: 14px 16px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(44, 66, 113, 0.8);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .product-img {
+            width: 48px;
+            height: 48px;
+            object-fit: cover;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .no-img {
+            color: rgba(44, 66, 113, 0.25);
+            font-size: 13px;
+        }
+
+        .btn {
+            padding: 5px 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.2s;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-warning {
+            background: rgba(255, 255, 255, 0.4);
+            color: rgba(44, 66, 113, 0.7);
+        }
+        .btn-warning:hover { background: rgba(255, 255, 255, 0.6); }
+
+        .btn-danger {
+            background: rgba(239, 68, 68, 0.1);
+            color: #dc2626;
+        }
+        .btn-danger:hover { background: rgba(239, 68, 68, 0.2); }
+
+        .action-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+
+        .no-data { text-align: center; padding: 48px 20px; color: rgba(44, 66, 113, 0.3); }
+
+        /* 分页 */
+        .pagination {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+        }
+
+        .pagination a {
+            display: inline-block;
+            padding: 6px 14px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 8px;
+            color: rgba(44, 66, 113, 0.5);
+            text-decoration: none;
+            font-size: 14px;
+            transition: all 0.2s;
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .pagination a:hover {
+            background: rgba(255, 255, 255, 0.4);
+            border-color: rgba(91, 133, 210, 0.3);
+            color: #2C4271;
+        }
+
+        .pagination span {
+            padding: 6px 14px;
+            color: rgba(44, 66, 113, 0.4);
+            font-size: 14px;
+        }
+
+        @media (max-width: 640px) {
+            .search-bar { flex-direction: column; align-items: stretch; }
+            .table-wrapper { overflow-x: auto; }
+            th, td { white-space: nowrap; }
+            .page { padding: 16px 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="page">
+    <div class="page-header">
+        <h2><i class="fas fa-box"></i> 商品管理</h2>
+    </div>
+
+    <!-- 搜索 -->
+    <form method="get" action="/product/list" class="search-bar">
+        <select name="catId">
+            <option value="">全部分类</option>
+            <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}" th:selected="${c.id == catId}"></option>
+        </select>
+        <input type="text" name="name" placeholder="商品名称" th:value="${name}">
+        <input type="number" name="minPrice" placeholder="最低价" th:value="${minPrice}" style="width:100px;">
+        <span style="color:rgba(44,66,113,0.3);">—</span>
+        <input type="number" name="maxPrice" placeholder="最高价" th:value="${maxPrice}" style="width:100px;">
+        <button type="submit">搜索</button>
+    </form>
+
+    <!-- 表格 -->
+    <div class="table-wrapper">
+        <table>
+            <thead>
+            <tr>
+                <th style="width:50px;">ID</th>
+                <th style="width:70px;">图片</th>
+                <th>名称</th>
+                <th style="width:100px;">价格</th>
+                <th style="width:120px;">分类</th>
+                <th style="width:120px;">上架时间</th>
+                <th>描述</th>
+                <th style="width:140px;" sec:authorize="hasRole('admin')">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${pageInfo.list}">
+                <td th:text="${p.id}"></td>
+                <td>
+                    <img th:if="${p.photoUrl != null}" th:src="${p.photoUrl}" class="product-img">
+                    <span th:unless="${p.photoUrl != null}" class="no-img">无</span>
+                </td>
+                <td th:text="${p.name}"></td>
+                <td th:text="${p.price}"></td>
+                <td th:text="${p.categoryName}"></td>
+                <td th:text="${#dates.format(p.releaseDate, 'yyyy-MM-dd')}"></td>
+                <td th:text="${p.descp}" style="max-width:200px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></td>
+                <td sec:authorize="hasRole('admin')">
+                    <div class="action-btns">
+                        <a th:href="@{/product/edit/{id}(id=${p.id})}" class="btn btn-warning">编辑</a>
+                        <a th:href="@{/product/delete/{id}(id=${p.id})}" class="btn btn-danger" onclick="return confirm('确定删除？')">删除</a>
+                    </div>
+                </td>
+            </tr>
+            <tr th:if="${pageInfo.list == null or pageInfo.list.isEmpty()}">
+                <td colspan="8" class="no-data">暂无商品</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- 分页 -->
+    <div class="pagination" th:if="${pageInfo.list != null and !pageInfo.list.isEmpty()}">
+        <a th:href="@{/product/list(pageNum=1, catId=${catId}, name=${name}, minPrice=${minPrice}, maxPrice=${maxPrice})}">首页</a>
+        <a th:href="@{/product/list(pageNum=${pageInfo.prePage}, catId=${catId}, name=${name}, minPrice=${minPrice}, maxPrice=${maxPrice})}" th:unless="${pageInfo.isFirstPage}">上一页</a>
+        <span>第 [[${pageInfo.pageNum}]] / [[${pageInfo.pages}]] 页</span>
+        <a th:href="@{/product/list(pageNum=${pageInfo.nextPage}, catId=${catId}, name=${name}, minPrice=${minPrice}, maxPrice=${maxPrice})}" th:unless="${pageInfo.isLastPage}">下一页</a>
+        <a th:href="@{/product/list(pageNum=${pageInfo.pages}, catId=${catId}, name=${name}, minPrice=${minPrice}, maxPrice=${maxPrice})}">尾页</a>
+    </div>
+</div>
+
+</body>
+</html>

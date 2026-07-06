@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>添加/编辑分类</title>
+    <style>
+        * { box-sizing: border-box; font-family: "Microsoft YaHei"; }
+        body { padding: 20px; background: #f5f6fa; display: flex; justify-content: center; align-items: center; min-height: 100vh; }
+        .container { background: #fff; padding: 30px 40px; border-radius: 12px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); width: 500px; }
+        .container h2 { color: #2c3e50; margin-top: 0; }
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-weight: 600; color: #2c3e50; margin-bottom: 5px; }
+        .form-group input, .form-group textarea { width: 100%; padding: 10px 14px; border: 1px solid #ddd; border-radius: 6px; font-size: 14px; }
+        .form-group textarea { resize: vertical; min-height: 80px; }
+        .btn { padding: 10px 30px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; }
+        .btn-save { background: #27ae60; color: white; }
+        .btn-save:hover { background: #219a52; }
+        .btn-back { background: #ecf0f1; color: #2c3e50; text-decoration: none; display: inline-block; }
+        .btn-back:hover { background: #d5dbdb; }
+        .actions { display: flex; gap: 12px; margin-top: 10px; }
+        .required { color: #e74c3c; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2 th:text="${category != null} ? '✏️ 编辑分类' : '➕ 添加分类'"></h2>
+
+    <form th:action="${category != null} ? @{/category/update} : @{/category/save}" method="post">
+        <input type="hidden" name="id" th:value="${category != null ? category.id : ''}"/>
+
+        <div class="form-group">
+            <label>分类名称 <span class="required">*</span></label>
+            <input type="text" name="name" placeholder="请输入分类名称" required th:value="${category != null ? category.name : ''}"/>
+        </div>
+
+        <div class="form-group">
+            <label>描述</label>
+            <textarea name="descp" placeholder="请输入分类描述">[[${category != null ? category.descp : ''}]]</textarea>
+        </div>
+
+        <div class="actions">
+            <button type="submit" class="btn btn-save">💾 保存</button>
+            <a href="/category/list" class="btn btn-back">⬅ 返回</a>
+        </div>
+    </form>
+</div>
+
+</body>
+</html>

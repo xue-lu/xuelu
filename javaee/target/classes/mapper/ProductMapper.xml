@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!-- 修改这里：namespace 必须是你的 Mapper 接口全限定名 -->
+<mapper namespace="com.glht.smartshop.mapper.ProductMapper">
+
+    <!-- 修改这里：resultType 必须是你的实体类全限定名 -->
+    <select id="findByCondition" resultType="com.glht.smartshop.entity.Product">
+        SELECT p.*, c.name as category_name
+        FROM product p
+        LEFT JOIN category c ON p.cat_id = c.id
+        <where>
+            <if test="catId != null and catId != 0">
+                AND p.cat_id = #{catId}
+            </if>
+            <if test="name != null and name != ''">
+                AND p.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="minPrice != null">
+                AND p.price &gt;= #{minPrice}
+            </if>
+            <if test="maxPrice != null">
+                AND p.price &lt;= #{maxPrice}
+            </if>
+        </where>
+        ORDER BY p.id DESC
+    </select>
+
+</mapper>

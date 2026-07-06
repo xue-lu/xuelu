@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<!-- 修复lang、添加sec安全命名空间 -->
+<html lang="zh-CN"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>智慧商品信息管理系统</title>
+    <style>
+        /* 固定顶部和左侧，右侧iframe自适应 */
+        /* 修复font-family缺少通用兜底字体警告 */
+        body { margin:0; padding:0; font-family: "Microsoft YaHei", sans-serif; }
+        #header { height:60px; background:#2c3e50; color:#fff; line-height:60px; padding-left:20px; font-size:24px; }
+        #left { float:left; width:200px; height:calc(100vh - 60px); background:#ecf0f1; overflow-y:auto; }
+        #left ul { list-style:none; padding:0; margin:0; }
+        #left ul li { padding:12px 20px; border-bottom:1px solid #bdc3c7; }
+        #left ul li a { text-decoration:none; color:#2c3e50; display:block; }
+        #left ul li a:hover { background:#bdc3c7; }
+        #right { margin-left:200px; height:calc(100vh - 60px); }
+        #right iframe { width:100%; height:100%; border:none; }
+    </style>
+</head>
+<body>
+<div id="header">📦 智慧商品信息管理系统</div>
+<div id="left">
+    <ul>
+        <!-- 全部改用th:href标准语法，消除路径无法识别警告 -->
+        <li><a th:href="@{/product/list}" target="contentFrame">商品管理</a></li>
+        <li sec:authorize="hasRole('admin')">
+            <a th:href="@{/category/list}" target="contentFrame">分类管理</a>
+        </li>
+        <li><a th:href="@{/logout}" target="_top">退出登录</a></li>
+    </ul>
+</div>
+<div id="right">
+    <!-- 只保留th:src，统一Thymeleaf路径表达式 -->
+    <iframe name="contentFrame" th:src="@{/welcome}"></iframe>
+</div>
+</body>
+</html>
